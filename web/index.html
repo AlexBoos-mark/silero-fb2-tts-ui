@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Silero FB2 TTS</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">▶</div>
+    <div class="brand-text">
+      <div class="brand-title">Silero FB2 TTS</div>
+      <div class="brand-sub" data-i18n="brand.sub">озвучка книг FB2 → MP3</div>
+    </div>
+  </div>
+  <nav class="tabs">
+    <button class="tab active" data-tab="synth" data-i18n="tab.synth">Озвучка</button>
+    <button class="tab" data-tab="voices" data-i18n="tab.voices">Модели и голоса</button>
+    <button class="tab" data-tab="settings" data-i18n="tab.settings">Настройки</button>
+  </nav>
+  <select id="langSelect" class="lang-select" title="Язык интерфейса" data-i18n-title="lang.title">
+    <option value="ru">RU</option>
+    <option value="en">EN</option>
+  </select>
+  <div class="chip" id="engineChip">…</div>
+</header>
+
+<main>
+  <!-- ============================== ОЗВУЧКА ============================== -->
+  <section class="tab-panel active" id="tab-synth">
+    <div class="grid-2">
+      <div class="card">
+        <h2 data-i18n="synth.book">Книга</h2>
+        <div class="row">
+          <select id="bookSelect" class="grow"></select>
+          <button class="btn ghost" id="btnBooksRefresh" title="Обновить список" data-i18n-title="synth.refresh">⟳</button>
+        </div>
+        <div class="row">
+          <label class="btn ghost file-btn"><span data-i18n="synth.upload">Загрузить .fb2</span><input type="file" id="bookUpload" accept=".fb2" hidden></label>
+          <span class="hint" id="bookHint"></span>
+        </div>
+        <div id="bookInfo" class="book-info hidden"></div>
+        <div id="partsList" class="parts-list"></div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="synth.voice">Модель и голос</h2>
+        <div class="row">
+          <select id="modelSelect" class="grow"></select>
+          <button class="btn ghost" id="btnDownloadModel" hidden data-i18n="synth.download">⬇ Скачать</button>
+        </div>
+        <div id="modelDesc" class="hint"></div>
+        <div class="row" style="margin-top:8px">
+          <select id="speakerSelect" class="grow"></select>
+          <button class="btn ghost" id="btnPreview" title="Прослушать пример" data-i18n-title="synth.preview">▶ <span data-i18n="synth.preview">пример</span></button>
+        </div>
+        <div class="row" style="margin-top:4px">
+          <input id="previewText" class="grow" type="text" placeholder="Свой текст для прослушивания…" data-i18n-placeholder="synth.preview.ph">
+        </div>
+        <div class="voice-preview"><audio id="previewAudio" controls hidden></audio></div>
+        <div class="divider"></div>
+        <div class="row">
+          <label class="check"><input type="checkbox" id="chkOverwrite"> <span data-i18n="synth.overwrite">Переозвучить даже готовые части</span></label>
+        </div>
+        <div class="row actions">
+          <button class="btn primary big" id="btnStart" data-i18n="synth.start">Озвучить книгу</button>
+          <button class="btn danger" id="btnCancel" hidden data-i18n="synth.stop">Остановить</button>
+        </div>
+        <div id="progressBox" class="progress-box hidden">
+          <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+          <div class="row space">
+            <span id="progressText">…</span>
+            <span id="progressEta" class="hint"></span>
+          </div>
+        </div>
+        <div id="jobResult" class="job-result hidden"></div>
+      </div>
+    </div>
+
+    <div class="card" id="queueCard">
+      <div class="row space">
+        <h2 data-i18n="synth.queue">Очередь заданий</h2>
+        <span class="hint" id="queueHint"></span>
+      </div>
+      <div id="queueList" class="queue-list"></div>
+    </div>
+
+    <div class="player-bar hidden" id="playerBar">
+      <span class="pbar-icon">♪</span>
+      <span class="pbar-title" id="playerTitle"></span>
+      <span class="hint" id="playerTime"></span>
+      <span class="grow"></span>
+      <button class="btn danger small" id="btnPlayerStop" data-i18n="synth.player.stop">■ Стоп</button>
+    </div>
+
+    <div class="card log-card" id="logCard">
+      <div class="row space">
+        <h2 data-i18n="synth.log">Журнал</h2>
+        <button class="btn ghost small" id="btnOpenOut" hidden data-i18n="synth.open_out">Открыть папку</button>
+      </div>
+      <pre id="logBox" class="log"></pre>
+    </div>
+  </section>
+
+  <!-- ============================== МОДЕЛИ И ГОЛОСА ============================== -->
+  <section class="tab-panel" id="tab-voices">
+    <div class="card">
+      <h2 data-i18n="voices.models">Модели Silero</h2>
+      <div class="hint" data-i18n="voices.models.hint">Модели скачиваются в папку models/ при первом использовании или по кнопке «Скачать». Русский язык — модели v5 с автоматическими ударениями, английский — v3 с 118 голосами.</div>
+      <div id="modelsList" class="models-list"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="voices.grid">Голоса</h2>
+      <div class="hint" id="voicesGridHint" data-i18n="voices.grid.hint">Выберите модель выше, чтобы увидеть её голоса. ▶ — прослушать пример.</div>
+      <div class="voice-grid" id="speakersGrid"></div>
+    </div>
+  </section>
+
+  <!-- ============================== НАСТРОЙКИ ============================== -->
+  <section class="tab-panel" id="tab-settings">
+    <div class="card">
+      <h2 data-i18n="set.title">Настройки озвучки</h2>
+      <div class="form-grid">
+        <label><span data-i18n="set.workdir">Рабочая папка (куда пишутся MP3)</span><input id="s_workdir" type="text"></label>
+        <label><span data-i18n="set.books_dir">Папка с книгами</span><input id="s_books_dir" type="text"></label>
+        <label><span data-i18n="set.models_dir">Папка моделей (нужен перезапуск)</span><input id="s_models_dir" type="text"></label>
+        <label><span data-i18n="set.max_part_chars">Размер частей (знаков)</span><input id="s_max_part_chars" type="number" min="1000" step="1000"></label>
+        <label><span data-i18n="set.chunk_chars">Размер чанка (знаков)</span><input id="s_chunk_chars" type="number" min="100" max="2000" step="50"></label>
+        <label><span data-i18n="set.sample_rate">Частота дискретизации (Гц)</span><select id="s_sample_rate"><option value="8000">8000 — телефонная</option><option value="24000">24000 — обычная</option><option value="48000">48000 — высокая</option></select></label>
+        <label><span data-i18n="set.speed">Скорость речи (1.0 — обычная)</span><input id="s_speed" type="number" step="0.05" min="0.5" max="2"></label>
+        <label><span data-i18n="set.mp3_bitrate">Битрейт MP3 (кбит/с)</span><input id="s_mp3_bitrate" type="number" min="32" max="320" step="16"></label>
+        <label><span data-i18n="set.pause_sentence">Пауза между предложениями (мс)</span><input id="s_pause_sentence_ms" type="number" min="0" step="10"></label>
+        <label><span data-i18n="set.pause_paragraph">Пауза между абзацами (мс)</span><input id="s_pause_paragraph_ms" type="number" min="0" step="50"></label>
+        <label><span data-i18n="set.pause_verse">Пауза в стихах (мс)</span><input id="s_pause_verse_ms" type="number" min="0" step="50"></label>
+        <label><span data-i18n="set.device">Устройство</span><select id="s_device"><option value="auto" data-i18n="set.opt.auto">auto (GPU если есть)</option><option value="cuda">cuda (GPU 0)</option><option value="cuda:1">cuda:1 (GPU 1)</option><option value="cpu">cpu</option></select></label>
+        <label><span data-i18n="set.threads">Потоки CPU (0 — авто)</span><input id="s_threads" type="number" min="0" max="64"></label>
+        <label><span data-i18n="set.chars_per_sec">Темп речи, знаков/с (для оценки)</span><input id="s_chars_per_sec" type="number" step="10" min="10" max="2000"></label>
+        <label><span data-i18n="set.notes_prefix">Текст перед примечанием</span><input id="s_notes_prefix" type="text"></label>
+      </div>
+      <div class="row wrap checks">
+        <label class="check"><input type="checkbox" id="s_read_titles"> <span data-i18n="set.read_titles">Читать название главы</span></label>
+        <label class="check"><input type="checkbox" id="s_notes_enabled"> <span data-i18n="set.notes_enabled">Озвучивать примечания</span></label>
+        <label class="check"><input type="checkbox" id="s_overwrite"> <span data-i18n="set.overwrite">Перезаписывать готовые файлы</span></label>
+        <label class="check"><input type="checkbox" id="s_put_accent"> <span data-i18n="set.put_accent">Авто-ударения (модель)</span></label>
+        <label class="check"><input type="checkbox" id="s_put_yo"> <span data-i18n="set.put_yo">Ё вместо е</span></label>
+        <label class="check"><input type="checkbox" id="s_put_stress_homo"> <span data-i18n="set.put_stress_homo">Ударения в омонографированных</span></label>
+        <label class="check"><input type="checkbox" id="s_put_yo_homo"> <span data-i18n="set.put_yo_homo">Ё в омонографированных</span></label>
+        <label class="check"><input type="checkbox" id="s_use_stress_dict"> <span data-i18n="set.use_stress_dict">Словарь ударений (см. ниже)</span></label>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="btnSaveSettings" data-i18n="set.save">Сохранить настройки</button>
+        <span class="hint" id="settingsHint"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="set.stress">Словарь ударений (русский)</h2>
+      <div class="hint" data-i18n-html="set.stress.hint">Формат строки: <code>слово=сло́во</code>, где знак ударения (U+0301) стоит сразу после ударной гласной. Модели v5 расставляют ударения автоматически — словарь нужен только для слов, где модель ошибается.</div>
+      <textarea id="stressText" rows="14" spellcheck="false" style="font-family:Consolas,monospace"></textarea>
+      <div class="row"><button class="btn primary" id="btnSaveStress" data-i18n="set.stress.save">Сохранить словарь</button><span class="hint" id="stressHint"></span></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="set.engine">Движок</h2>
+      <div class="hint" data-i18n="set.engine.hint">Модель можно выгрузить из памяти, чтобы освободить VRAM/RAM.</div>
+      <div class="row"><button class="btn ghost" id="btnUnload" data-i18n="set.unload">Выгрузить модель из памяти</button></div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+<audio id="player" hidden></audio>
+<script src="/static/i18n.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

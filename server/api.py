@@ -250,6 +250,10 @@ def create_app(mock: bool = False) -> FastAPI:
     def models():
         return model_status_list(rt)
 
+    @app.get('/api/model-catalog')
+    def model_catalog():
+        return model_list()
+
     @app.post('/api/models/download')
     def models_download(body: dict):
         key = (body or {}).get('key')
