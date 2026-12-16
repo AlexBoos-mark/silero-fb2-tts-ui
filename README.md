@@ -15,6 +15,27 @@ Local server + web UI (opens in your default browser).
 
 Launch options: `run.bat --mock` (synthesis stub, no GPU), `--port 8777`.
 
+## NVIDIA GPU (CUDA) — optional, recommended for heavy use
+
+By default `install.bat` installs the **CPU build of PyTorch**, and the app runs on CPU (~300 chars/sec — still several times faster than real time). If you have an NVIDIA GPU and narrate books daily, the CUDA build gives a big speedup:
+
+1. In the project folder run:
+
+   ```
+   python\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cu128
+   ```
+
+   (this replaces the CPU build; ~2.5 GB download)
+2. Restart `run.bat`. With **Device = auto** in Settings the GPU is picked up automatically.
+3. Verify: the chip in the top-right corner shows `cuda` and the GPU name, and the log prints `Устройство: cuda:0 (...)` / `Загружаю … на cuda:0 …` at model load.
+
+Notes:
+
+- `auto` = CUDA if available, otherwise CPU. You can also force `cuda`, `cuda:1` (second GPU) or `cpu` in Settings.
+- The app uses `cuda:0` with `auto`. If your GPU is not the first one, set the device explicitly (e.g. `cuda:1`).
+- Changing the device requires a restart (Settings will remind you).
+- No NVIDIA GPU? Nothing to do — CPU mode works fine, just slower.
+
 ## How it works
 
 1. The FB2 file is parsed into chapters (by `<section>`); chapters longer than **Part size** are split into equal parts.
