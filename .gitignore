@@ -1,0 +1,27 @@
+# переносимый Python (скачивается install.bat'ом)
+python/
+
+# окружение и кэши
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+.pytest_cache/
+
+# модели, результаты, книги (кроме заглушек папок)
+models/*
+output/*
+books/*
+!models/.gitkeep
+!output/.gitkeep
+!books/.gitkeep
+
+# личные настройки
+settings.json
+
+# временное и медиа
+*.tmp
+*.log
+*.mp3
+*.wav
+*.part

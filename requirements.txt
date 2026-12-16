@@ -1,0 +1,10 @@
+# Движок синтеза: PyTorch ставится install.bat (CPU по умолчанию, CUDA — опционально).
+# Здесь только остальные зависимости.
+numpy
+lameenc
+mutagen
+soundfile
+fastapi
+uvicorn
+python-multipart
+pywebview

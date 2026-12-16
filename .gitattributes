@@ -1,0 +1,10 @@
+# Нормализация переводов строк: в репозитории LF, .bat — CRLF (Windows)
+* text=auto eol=lf
+*.bat text eol=crlf
+
+# бинарные файлы
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.mp3 binary
+*.wav binary
