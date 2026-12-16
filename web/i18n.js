@@ -28,6 +28,10 @@ const I18N = {
     'synth.player.stop': '■ Стоп',
     'synth.log': 'Журнал',
     'synth.open_out': 'Открыть папку',
+    'synth.copy_log': '⧉ Копировать',
+    'synth.open_log': '🗎 Журнал в файл',
+    'synth.log_copied': 'Журнал скопирован в буфер обмена',
+    'synth.log_saved': 'Журнал сохранён: {p}',
 
     /* --- Модели и голоса --- */
     'voices.models': 'Модели Silero',
@@ -185,6 +189,10 @@ const I18N = {
     'synth.player.stop': '■ Stop',
     'synth.log': 'Log',
     'synth.open_out': 'Open folder',
+    'synth.copy_log': '⧉ Copy',
+    'synth.open_log': '🗎 Log to file',
+    'synth.log_copied': 'Log copied to clipboard',
+    'synth.log_saved': 'Log saved: {p}',
 
     'voices.models': 'Silero models',
     'voices.models.hint': 'Models are downloaded to the models/ folder on first use or via the Download button. Russian — v5 models with automatic stress; English — v3 with 118 voices.',

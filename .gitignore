@@ -22,6 +22,10 @@ settings.json
 # временное и медиа
 *.tmp
 *.log
+tts_log.txt
 *.mp3
 *.wav
 *.part
+
+# скрипт публикации на GitHub (личный токен/логин)
+publish_to_github.bat

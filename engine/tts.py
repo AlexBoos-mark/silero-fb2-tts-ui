@@ -135,7 +135,10 @@ class SileroEngine:
         else:
             model = torch.package.PackageImporter(str(path)).load_pickle('tts_models', 'model')
         model.to(torch.device(dev))
-        model.eval()
+        # У v5.6 обёртка TTSModelMultiAcc_v3 — не nn.Module, метода eval() нет;
+        # внутренние jit-модели уже в eval-режиме. Вызываем только если есть.
+        if hasattr(model, 'eval'):
+            model.eval()
         self._models[key] = model
         self.loaded = key
         self._log('Модель загружена за ' + str(round(time.time() - t0, 1)) + ' с')
@@ -157,6 +160,14 @@ class SileroEngine:
                     'put_stress_homo': bool(put_stress_homo),
                     'put_yo_homo': bool(put_yo_homo),
                 }
+            # У разных моделей разный набор аргументов apply_tts (у v4 нет
+            # put_stress_homo/put_yo_homo) — передаём только поддерживаемые.
+            try:
+                import inspect
+                params = inspect.signature(model.apply_tts).parameters
+                kwargs = {k: v for k, v in kwargs.items() if k in params}
+            except (TypeError, ValueError):
+                pass
             if sample_rate not in spec.sample_rates:
                 sample_rate = spec.sample_rates[-1]
             audio = model.apply_tts(text=text, speaker=speaker,

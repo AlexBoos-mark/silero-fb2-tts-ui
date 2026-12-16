@@ -54,6 +54,20 @@ class Runtime:
             if len(self.logs) > 300:
                 del self.logs[:100]
         print('[engine] ' + str(s), flush=True)
+        # Дублируем в файл, чтобы лог можно было открыть и прислать
+        try:
+            with open(APP_DIR / 'app.log', 'a', encoding='utf-8') as f:
+                f.write(line + chr(10))
+        except Exception:
+            pass
+
+    def write_log_file(self) -> str:
+        '''Сохранить текущий журнал в workdir и вернуть путь к файлу.'''
+        with self._log_lock:
+            lines = list(self.logs)
+        path = Path(self.settings['workdir']) / 'tts_log.txt'
+        path.write_text(chr(10).join(lines), encoding='utf-8')
+        return str(path)
 
     def _dl_progress(self, key: str, done: int, total: int):
         with self._dl_lock:
@@ -313,7 +327,14 @@ def create_app(mock: bool = False) -> FastAPI:
         if not rt.engine.is_ready(model_key):
             raise HTTPException(409, 'Модель ещё не скачана: ' + model_key)
         try:
-            title = fb2.parse_fb2(book_path).title
+            book = fb2.parse_fb2(book_path)
+            title = book.title
+            # Проверка языка сразу, не дожидаясь падения в воркере задания
+            if spec.lang != book.lang:
+                raise HTTPException(400, 'Модель ' + spec.key + ' (' + spec.lang + ') '
+                                    'не подходит для книги на языке ' + book.lang)
+        except HTTPException:
+            raise
         except Exception:
             title = Path(book_path).stem
         speaker_name = dict(spec.speakers).get(speaker, speaker)
@@ -394,6 +415,23 @@ def create_app(mock: bool = False) -> FastAPI:
     def get_log():
         with rt._log_lock:
             return {'log': list(rt.logs)}
+
+    @app.post('/api/log/open')
+    def log_open():
+        try:
+            path = rt.write_log_file()
+        except Exception as e:
+            raise HTTPException(500, 'Не удалось сохранить журнал: ' + str(e))
+        try:
+            if os.name == 'nt':
+                os.startfile(path)  # type: ignore
+            elif sys.platform == 'darwin':
+                subprocess.Popen(['open', path])
+            else:
+                subprocess.Popen(['xdg-open', path])
+        except Exception as e:
+            raise HTTPException(500, str(e))
+        return {'ok': True, 'path': path}
 
     if WEB_DIR.exists():
         app.mount('/static', StaticFiles(directory=str(WEB_DIR)), name='static')

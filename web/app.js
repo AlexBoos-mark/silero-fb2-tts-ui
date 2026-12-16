@@ -415,6 +415,17 @@ $('btnPreview').addEventListener('click', (e) => {
 $('btnStart').addEventListener('click', startJob);
 $('btnCancel').addEventListener('click', cancelJob);
 $('btnOpenOut').addEventListener('click', () => { if (S.job && S.job.out_dir) api('POST', '/api/open', { path: S.job.out_dir }).catch(e => toast(T('common.error', { e: e.message }), 'err')); });
+$('btnCopyLog').addEventListener('click', () => {
+  const txt = $('logBox').textContent || '';
+  if (!txt) { toast(T('common.error', { e: 'журнал пуст' }), 'err'); return; }
+  navigator.clipboard.writeText(txt)
+    .then(() => toast(T('synth.log_copied'), 'ok'))
+    .catch(() => toast(T('common.error', { e: 'clipboard' }), 'err'));
+});
+$('btnOpenLog').addEventListener('click', () => {
+  api('POST', '/api/log/open', {}).then(r => toast(T('synth.log_saved', { p: r.path }), 'ok'))
+    .catch(e => toast(T('common.error', { e: e.message }), 'err'));
+});
 
 async function startJob() {
   if (!S.bookPath) return toast(T('job.need_book'), 'err');

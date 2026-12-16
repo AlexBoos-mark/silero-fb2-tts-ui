@@ -291,6 +291,9 @@ class JobManager:
                 for c in chunks:
                     if job.cancel_requested:
                         break
+                    if not c.text.strip():
+                        # пустой чанк (только пунктуация/разметка) — модель на нём падает
+                        continue
                     wav, sr = rt.engine.synthesize(
                         job.model_key, c.text, job.speaker,
                         sample_rate=sr_model,
