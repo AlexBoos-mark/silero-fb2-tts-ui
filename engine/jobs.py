@@ -295,14 +295,25 @@ class JobManager:
                     # пустым ValueError — пропускаем
                     if not any(ch.isalpha() for ch in c.text):
                         continue
-                    wav, sr = rt.engine.synthesize(
-                        job.model_key, c.text, job.speaker,
-                        sample_rate=sr_model,
-                        put_accent=bool(s.get('put_accent', True)),
-                        put_yo=bool(s.get('put_yo', True)),
-                        put_stress_homo=bool(s.get('put_stress_homo', True)),
-                        put_yo_homo=bool(s.get('put_yo_homo', True)),
-                    )
+                    try:
+                        wav, sr = rt.engine.synthesize(
+                            job.model_key, c.text, job.speaker,
+                            sample_rate=sr_model,
+                            put_accent=bool(s.get('put_accent', True)),
+                            put_yo=bool(s.get('put_yo', True)),
+                            put_stress_homo=bool(s.get('put_stress_homo', True)),
+                            put_yo_homo=bool(s.get('put_yo_homo', True)),
+                        )
+                    except ValueError as ve:
+                        # пустой ValueError — модель не смогла очистить текст
+                        # чанка (только @-ники, пунктуация). Пропускаем чанк
+                        # и продолжаем книгу — одна строка не должна ронять
+                        # всё задание.
+                        if not str(ve).strip():
+                            job.add_log('Пропущен чанк, который модель не смогла '
+                                        'прочитать: ' + c.text[:60])
+                            continue
+                        raise
                     if writer is None:
                         sr_out = audio.pick_mp3_rate(sr)
                         writer = audio.Mp3Writer(str(tmp_path), sr_out, int(s.get('mp3_bitrate', 96)))
