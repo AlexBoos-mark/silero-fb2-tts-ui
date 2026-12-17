@@ -15,6 +15,20 @@ Local server + web UI (opens in your default browser).
 
 Launch options: `run.bat --mock` (synthesis stub, no GPU), `--port 8777`.
 
+## Screenshots
+
+**Main window — narration tab:** book info, chapter list, model & voice selection with preview, progress and job queue.
+
+![Narration tab](docs/silero-fb2-tts-ui-1.jpg)
+
+**Models & voices:** model download status and voice cards with ▶ preview.
+
+![Models and voices](docs/silero-fb2-tts-ui-2.jpg)
+
+**Settings:** synthesis parameters and the stress dictionary editor.
+
+![Settings](docs/silero-fb2-tts-ui-3.jpg)
+
 ## NVIDIA GPU (CUDA) — optional, recommended for heavy use
 
 By default `install.bat` installs the **CPU build of PyTorch**, and the app runs on CPU (~300 chars/sec — still several times faster than real time). If you have an NVIDIA GPU and narrate books daily, the CUDA build gives a big speedup:
